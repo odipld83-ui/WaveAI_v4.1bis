@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaveAI - Paramètres API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .provider-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .provider-name {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .provider-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .test-results {
+            margin-top: 2rem;
+        }
+
+        .test-result {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border: 1px solid #e1e8ed;
+        }
+
+        .test-result.success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .test-result.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .test-result-provider {
+            font-weight: bold;
+        }
+
+        .test-result-message {
+            font-size: 0.9rem;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .debug-panel {
+            background: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 2rem;
+        }
+
+        .debug-title {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .debug-info {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .key-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 5px;
+            color: #666;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border: 1px solid #b3d7ff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .instructions-title {
+            font-weight: bold;
+            color: #0066cc;
+            margin-bottom: 1rem;
+        }
+
+        .instructions-step {
+            margin-bottom: 0.5rem;
+            padding-left: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 1rem auto;
+                padding: 0 0.5rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            🌊 WaveAI - Paramètres
+        </div>
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">💬 Chat</a>
+            <button class="nav-btn" onclick="logout()">🚪 Déconnexion</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="instructions">
+            <div class="instructions-title">📋 Instructions de Configuration</div>
+            <div class="instructions-step">1. Obtenez vos clés API depuis les plateformes officielles</div>
+            <div class="instructions-step">2. Saisissez-les dans les champs ci-dessous</div>
+            <div class="instructions-step">3. Cliquez sur "Tester les APIs" pour vérifier</div>
+            <div class="instructions-step">4. Sauvegardez une fois les tests réussis</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                🔑 Configuration des Clés API
+            </div>
+
+            <div class="alert" id="alertMessage"></div>
+
+            <form id="apiKeysForm">
+                <div class="provider-info">
+                    <div class="provider-name">OpenAI (GPT-3.5, GPT-4)</div>
+                    <div class="provider-description">
+                        API principale pour les conversations avancées. Obtenez votre clé sur <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="openai_key">Clé OpenAI</label>
+                    <input type="password" id="openai_key" name="openai" placeholder="sk-...">
+                    <div class="key-display" id="openai_display"></div>
+                </div>
+
+                <div class="provider-info">
+                    <div class="provider-name">Anthropic (Claude)</div>
+                    <div class="provider-description">
+                        Alternative puissante pour les conversations longues. Obtenez votre clé sur <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="anthropic_key">Clé Anthropic</label>
+                    <input type="password" id="anthropic_key" name="anthropic" placeholder="sk-ant-...">
+                    <div class="key-display" id="anthropic_display"></div>
+                </div>
+
+                <div class="provider-info">
+                    <div class="provider-name">Hugging Face (Gratuit)</div>
+                    <div class="provider-description">
+                        Option gratuite avec des modèles open-source. Obtenez votre token sur <a href="https://huggingface.co/settings/tokens" target="_blank">huggingface.co</a>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="huggingface_key">Token Hugging Face</label>
+                    <input type="password" id="huggingface_key" name="huggingface" placeholder="hf_...">
+                    <div class="key-display" id="huggingface_display"></div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" id="testBtn" onclick="testAPIs()">
+                        🧪 Tester les APIs
+                    </button>
+                    <button type="button" class="btn btn-primary" id="saveBtn" onclick="saveKeys()">
+                        💾 Sauvegarder
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="loadKeys()">
+                        🔄 Recharger
+                    </button>
+                </div>
+            </form>
+
+            <div class="test-results" id="testResults"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                🐛 Panel de Debug
+            </div>
+            
+            <div class="debug-panel">
+                <div class="debug-title">Informations de Debug</div>
+                <div class="debug-info" id="debugInfo">
+                    Chargement des informations de debug...
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button type="button" class="btn btn-secondary" onclick="refreshDebugInfo()">
+                    🔄 Actualiser Debug
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="clearDebugInfo()">
+                    🗑️ Vider Debug
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let debugLog = [];
+
+        function addDebugLog(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugLog.push(`[${timestamp}] ${message}`);
+            updateDebugDisplay();
+        }
+
+        function updateDebugDisplay() {
+            const debugInfo = document.getElementById('debugInfo');
+            debugInfo.textContent = debugLog.slice(-20).join('\n'); // Afficher les 20 derniers
+            debugInfo.scrollTop = debugInfo.scrollHeight;
+        }
+
+        function refreshDebugInfo() {
+            addDebugLog('Actualisation du debug...');
+            loadKeys();
+        }
+
+        function clearDebugInfo() {
+            debugLog = [];
+            updateDebugDisplay();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            addDebugLog('Page des paramètres chargée');
+            loadKeys();
+            
+            // Événements pour masquer/afficher les clés
+            document.querySelectorAll('input[type="password"]').forEach(input => {
+                input.addEventListener('input', function() {
+                    const displayId = this.id + '_display';
+                    const displayEl = document.getElementById(displayId);
+                    if (displayEl) {
+                        if (this.value) {
+                            displayEl.textContent = `Clé saisie: ${this.value.substring(0, 8)}...${this.value.slice(-4)}`;
+                        } else {
+                            displayEl.textContent = '';
+                        }
+                    }
+                });
+            });
+        });
+
+        async function loadKeys() {
+            try {
+                addDebugLog('Chargement des clés API...');
+                
+                const response = await fetch('/api/get_keys');
+                const data = await response.json();
+                
+                addDebugLog(`Réponse serveur: ${JSON.stringify(data)}`);
+                
+                if (data.success) {
+                    const keys = data.keys || {};
+                    
+                    // Afficher les clés masquées
+                    Object.keys(keys).forEach(provider => {
+                        const input = document.getElementById(provider + '_key');
+                        const display = document.getElementById(provider + '_display');
+                        
+                        if (input && display && keys[provider]) {
+                            display.textContent = `Clé configurée: ${keys[provider]}`;
+                            addDebugLog(`Clé ${provider} trouvée: ${keys[provider]}`);
+                        }
+                    });
+                    
+                    if (data.has_keys) {
+                        showAlert('success', `✅ ${Object.keys(keys).length} clé(s) API chargée(s)`);
+                        addDebugLog(`${Object.keys(keys).length} clé(s) chargée(s) avec succès`);
+                    } else {
+                        showAlert('info', 'ℹ️ Aucune clé API configurée');
+                        addDebugLog('Aucune clé API trouvée');
+                    }
+                } else {
+                    throw new Error(data.error || 'Erreur inconnue');
+                }
+                
+            } catch (error) {
+                addDebugLog(`Erreur chargement: ${error.message}`);
+                showAlert('danger', `❌ Erreur: ${error.message}`);
+            }
+        }
+
+        async function testAPIs() {
+            const testBtn = document.getElementById('testBtn');
+            const originalText = testBtn.innerHTML;
+            
+            testBtn.disabled = true;
+            testBtn.innerHTML = '<span class="loading-spinner"></span> Test en cours...';
+            
+            addDebugLog('Début des tests API...');
+            
+            try {
+                const keys = {
+                    openai: document.getElementById('openai_key').value,
+                    anthropic: document.getElementById('anthropic_key').value,
+                    huggingface: document.getElementById('huggingface_key').value
+                };
+                
+                addDebugLog(`Clés à tester: ${Object.keys(keys).filter(k => keys[k]).join(', ')}`);
+                
+                const response = await fetch('/api/test_keys', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(keys)
+                });
+                
+                const data = await response.json();
+                addDebugLog(`Résultats tests: ${JSON.stringify(data)}`);
+                
+                if (data.success) {
+                    displayTestResults(data.results);
+                } else {
+                    throw new Error(data.error || 'Erreur lors des tests');
+                }
+                
+            } catch (error) {
+                addDebugLog(`Erreur tests: ${error.message}`);
+                showAlert('danger', `❌ Erreur lors des tests: ${error.message}`);
+            } finally {
+                testBtn.disabled = false;
+                testBtn.innerHTML = originalText;
+            }
+        }
+
+        function displayTestResults(results) {
+            const resultsContainer = document.getElementById('testResults');
+            resultsContainer.innerHTML = '<h4>Résultats des Tests</h4>';
+            
+            let allPassed = true;
+            let testedCount = 0;
+            
+            Object.keys(results).forEach(provider => {
+                const result = results[provider];
+                testedCount++;
+                
+                const resultDiv = document.createElement('div');
+                resultDiv.className = `test-result ${result.success ? 'success' : 'error'}`;
+                
+                const icon = result.success ? '✅' : '❌';
+                const status = result.success ? 'SUCCÈS' : 'ÉCHEC';
+                
+                resultDiv.innerHTML = `
+                    <div>
+                        <div class="test-result-provider">${icon} ${provider.toUpperCase()}</div>
+                        <div class="test-result-message">${result.message}</div>
+                    </div>
+                    <div>${status}</div>
+                `;
+                
+                resultsContainer.appendChild(resultDiv);
+                
+                if (!result.success) {
+                    allPassed = false;
+                }
+                
+                addDebugLog(`Test ${provider}: ${result.success ? 'SUCCÈS' : 'ÉCHEC'} - ${result.message}`);
+            });
+            
+            if (testedCount > 0) {
+                if (allPassed) {
+                    showAlert('success', `✅ Tous les tests réussis ! (${testedCount}/${testedCount})`);
+                    addDebugLog(`Tous les tests réussis (${testedCount}/${testedCount})`);
+                } else {
+                    const successCount = Object.values(results).filter(r => r.success).length;
+                    showAlert('danger', `⚠️ Certains tests ont échoué (${successCount}/${testedCount})`);
+                    addDebugLog(`Tests échoués: ${testedCount - successCount}/${testedCount}`);
+                }
+            }
+        }
+
+        async function saveKeys() {
+            const saveBtn = document.getElementById('saveBtn');
+            const originalText = saveBtn.innerHTML;
+            
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span class="loading-spinner"></span> Sauvegarde...';
+            
+            addDebugLog('Début sauvegarde des clés...');
+            
+            try {
+                const keys = {
+                    openai: document.getElementById('openai_key').value,
+                    anthropic: document.getElementById('anthropic_key').value,
+                    huggingface: document.getElementById('huggingface_key').value
+                };
+                
+                const keysToSave = Object.keys(keys).filter(k => keys[k]);
+                addDebugLog(`Clés à sauvegarder: ${keysToSave.join(', ')}`);
+                
+                const response = await fetch('/api/save_keys', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(keys)
+                });
+                
+                const data = await response.json();
+                addDebugLog(`Résultat sauvegarde: ${JSON.stringify(data)}`);
+                
+                if (data.success) {
+                    showAlert('success', '✅ Clés sauvegardées avec succès !');
+                    addDebugLog('Sauvegarde réussie');
+                    
+                    // Recharger pour afficher les clés masquées
+                    setTimeout(loadKeys, 1000);
+                } else {
+                    throw new Error(data.error || 'Erreur lors de la sauvegarde');
+                }
+                
+            } catch (error) {
+                addDebugLog(`Erreur sauvegarde: ${error.message}`);
+                showAlert('danger', `❌ Erreur: ${error.message}`);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = originalText;
+            }
+        }
+
+        function showAlert(type, message) {
+            const alert = document.getElementById('alertMessage');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            // Masquer après 5 secondes
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        function logout() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                window.location.href = '/login';
+            }
+        }
+
+        // Initialisation du debug
+        addDebugLog('Panel de debug initialisé');
+    </script>
+</body>
+</html>

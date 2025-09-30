@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaveAI - Chat avec les Agents IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .main-container {
+            display: flex;
+            height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 300px;
+            background: white;
+            border-right: 1px solid #e1e8ed;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .agent-selector {
+            margin-bottom: 2rem;
+        }
+
+        .agent-selector h3 {
+            margin-bottom: 1rem;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .agents-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .agent-btn {
+            padding: 0.8rem;
+            background: #f8f9fa;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .agent-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .agent-btn:hover:not(.active) {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .agent-info {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .agent-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .agent-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .api-status {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .api-status.connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .api-status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            margin-left: 3rem;
+        }
+
+        .message.agent .message-content {
+            background: #f8f9fa;
+            color: #333;
+            margin-right: 3rem;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .message.agent .message-avatar {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .message-content {
+            padding: 1rem 1.5rem;
+            border-radius: 18px;
+            max-width: 70%;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+        }
+
+        .input-area {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid #e1e8ed;
+            background: white;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            max-width: 100%;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        #messageInput {
+            width: 100%;
+            min-height: 50px;
+            max-height: 120px;
+            padding: 1rem 3.5rem 1rem 1rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 25px;
+            resize: none;
+            font-family: inherit;
+            font-size: 1rem;
+            line-height: 1.4;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        #messageInput:focus {
+            border-color: #667eea;
+        }
+
+        .voice-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .voice-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .voice-btn.recording {
+            background: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: translateY(-50%) scale(1); }
+            50% { transform: translateY(-50%) scale(1.1); }
+            100% { transform: translateY(-50%) scale(1); }
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #666;
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .quick-action {
+            padding: 0.75rem 1.5rem;
+            background: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .file-upload {
+            display: none;
+        }
+
+        .upload-btn {
+            padding: 0.5rem 1rem;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-left: 1rem;
+            transition: background 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            background: #218838;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #e1e8ed;
+            }
+            
+            .agents-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            🌊 WaveAI
+        </div>
+        <div class="nav-buttons">
+            <a href="/settings" class="nav-btn">⚙️ Paramètres</a>
+            <button class="nav-btn" onclick="logout()">🚪 Déconnexion</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="agent-selector">
+                <h3>Choisir un Agent IA</h3>
+                <div class="agents-grid">
+                    <div class="agent-btn active" data-agent="Kai">
+                        🤖 Kai
+                    </div>
+                    <div class="agent-btn" data-agent="Alex">
+                        📧 Alex
+                    </div>
+                    <div class="agent-btn" data-agent="Lina">
+                        💼 Lina
+                    </div>
+                    <div class="agent-btn" data-agent="Marco">
+                        📱 Marco
+                    </div>
+                    <div class="agent-btn" data-agent="Sofia">
+                        📅 Sofia
+                    </div>
+                </div>
+            </div>
+
+            <div class="agent-info" id="agentInfo">
+                <div class="agent-name">Kai - Assistant Général</div>
+                <div class="agent-description">
+                    Je suis Kai, votre assistant conversationnel général. Je peux vous aider sur divers sujets avec une approche amicale et informative.
+                </div>
+            </div>
+
+            <div class="api-status disconnected" id="apiStatus">
+                <div>📡 Status API</div>
+                <div>Vérification en cours...</div>
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message" id="welcomeMessage">
+                    <div class="welcome-title">🌊 Bienvenue sur WaveAI</div>
+                    <div class="welcome-subtitle">Choisissez un agent et commencez à chatter !</div>
+                    
+                    <div class="quick-actions">
+                        <div class="quick-action" onclick="sendQuickMessage('Bonjour ! Comment peux-tu m\'aider ?')">
+                            👋 Dire bonjour
+                        </div>
+                        <div class="quick-action" onclick="sendQuickMessage('Peux-tu m\'expliquer tes capacités ?')">
+                            🔍 Découvrir les capacités
+                        </div>
+                        <div class="quick-action" onclick="sendQuickMessage('J\'ai besoin d\'aide pour organiser ma journée')">
+                            📅 Organiser ma journée
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="message-avatar" style="background: #e9ecef; color: #495057;">🤖</div>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+                <span id="typingAgent">Kai</span> est en train d'écrire...
+            </div>
+
+            <div class="input-area">
+                <div class="input-container">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="messageInput" 
+                            placeholder="Tapez votre message..."
+                            rows="1"
+                        ></textarea>
+                        <button class="voice-btn" id="voiceBtn" title="Reconnaissance vocale">
+                            🎤
+                        </button>
+                    </div>
+                    <input type="file" id="fileUpload" class="file-upload" accept=".txt,.pdf,.doc,.docx">
+                    <button class="upload-btn" onclick="document.getElementById('fileUpload').click()">
+                        📁
+                    </button>
+                    <button class="send-btn" id="sendBtn">
+                        ➤
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentAgent = 'Kai';
+        let isRecording = false;
+        let recognition = null;
+        let apiStatus = { hasKeys: false, providers: [] };
+
+        // Configuration des agents
+        const agentInfo = {
+            'Kai': {
+                name: 'Kai - Assistant Général',  
+                description: 'Je suis Kai, votre assistant conversationnel général. Je peux vous aider sur divers sujets avec une approche amicale et informative.',
+                emoji: '🤖'
+            },
+            'Alex': {
+                name: 'Alex - Productivité',
+                description: 'Je suis Alex, spécialisé dans la productivité et l\'organisation. Je vous aide avec les emails, la gestion du temps et les tâches professionnelles.',
+                emoji: '📧'
+            },
+            'Lina': {
+                name: 'Lina - LinkedIn Expert',
+                description: 'Je suis Lina, experte LinkedIn. Je vous aide avec le networking professionnel, l\'optimisation de profil et les stratégies de carrière.',
+                emoji: '💼'
+            },
+            'Marco': {
+                name: 'Marco - Réseaux Sociaux',
+                description: 'Je suis Marco, spécialiste des réseaux sociaux. Je vous aide avec le marketing digital, la création de contenu et l\'engagement communautaire.',
+                emoji: '📱'
+            },
+            'Sofia': {
+                name: 'Sofia - Calendrier',
+                description: 'Je suis Sofia, votre assistante calendrier. Je vous aide avec la planification, la gestion d\'agenda et l\'organisation d\'événements.',
+                emoji: '📅'
+            }
+        };
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            checkAPIStatus();
+        });
+
+        function initializeApp() {
+            // Configuration de la reconnaissance vocale
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'fr-FR';
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('messageInput').value = transcript;
+                    stopRecording();
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('Erreur reconnaissance vocale:', event.error);
+                    stopRecording();
+                };
+
+                recognition.onend = function() {
+                    stopRecording();
+                };
+            } else {
+                document.getElementById('voiceBtn').style.display = 'none';
+            }
+
+            // Auto-resize textarea
+            const messageInput = document.getElementById('messageInput');
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+        }
+
+        function setupEventListeners() {
+            // Sélection d'agent
+            document.querySelectorAll('.agent-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    selectAgent(this.dataset.agent);
+                });
+            });
+
+            // Envoi de message
+            document.getElementById('sendBtn').addEventListener('click', sendMessage);
+            document.getElementById('messageInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // Reconnaissance vocale
+            document.getElementById('voiceBtn').addEventListener('click', toggleRecording);
+
+            // Upload de fichier
+            document.getElementById('fileUpload').addEventListener('change', handleFileUpload);
+        }
+
+        async function checkAPIStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                if (data.authenticated) {
+                    apiStatus = {
+                        hasKeys: data.has_keys,
+                        providers: data.providers || []
+                    };
+                    updateAPIStatusDisplay();
+                } else {
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Erreur vérification status:', error);
+                updateAPIStatusDisplay(false);
+            }
+        }
+
+        function updateAPIStatusDisplay(connected = null) {
+            const statusEl = document.getElementById('apiStatus');
+            
+            if (connected === false || !apiStatus.hasKeys) {
+                statusEl.className = 'api-status disconnected';
+                statusEl.innerHTML = `
+                    <div>📡 Status API</div>
+                    <div>❌ Aucune clé configurée</div>
+                    <div style="margin-top: 0.5rem; font-size: 0.8rem;">
+                        <a href="/settings" style="color: inherit;">Configurer les clés</a>
+                    </div>
+                `;
+            } else {
+                statusEl.className = 'api-status connected';
+                statusEl.innerHTML = `
+                    <div>📡 Status API</div>
+                    <div>✅ ${apiStatus.providers.length} provider(s) connecté(s)</div>
+                    <div style="margin-top: 0.5rem; font-size: 0.8rem;">
+                        ${apiStatus.providers.join(', ')}
+                    </div>
+                `;
+            }
+        }
+
+        function selectAgent(agentName) {
+            currentAgent = agentName;
+            
+            // Mettre à jour l'UI
+            document.querySelectorAll('.agent-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-agent="${agentName}"]`).classList.add('active');
+            
+            // Mettre à jour les infos de l'agent
+            const info = agentInfo[agentName];
+            document.getElementById('agentInfo').innerHTML = `
+                <div class="agent-name">${info.name}</div>
+                <div class="agent-description">${info.description}</div>
+            `;
+            
+            // Mettre à jour l'indicateur de frappe
+            document.getElementById('typingAgent').textContent = agentName;
+        }
+
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message) return;
+            
+            // Vérifier si des clés API sont configurées
+            if (!apiStatus.hasKeys) {
+                showMessage('system', '❌ Aucune clé API configurée. Veuillez configurer vos clés dans les paramètres pour utiliser les agents IA.', 'Système');
+                return;
+            }
+            
+            // Afficher le message utilisateur
+            showMessage('user', message, 'Vous');
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            // Masquer le message de bienvenue
+            document.getElementById('welcomeMessage').style.display = 'none';
+            
+            // Afficher l'indicateur de frappe
+            showTypingIndicator();
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        agent: currentAgent
+                    })
+                });
+                
+                const data = await response.json();
+                
+                hideTypingIndicator();
+                
+                if (data.error) {
+                    showMessage('system', `❌ Erreur: ${data.error}`, 'Système');
+                } else {
+                    const agentEmoji = agentInfo[currentAgent].emoji;
+                    showMessage('agent', data.response, `${agentEmoji} ${currentAgent}`);
+                    
+                    // Mettre à jour le status API si nécessaire
+                    if (data.has_keys !== undefined) {
+                        apiStatus.hasKeys = data.has_keys;
+                        apiStatus.providers = data.available_providers || [];
+                        updateAPIStatusDisplay();
+                    }
+                }
+                
+            } catch (error) {
+                hideTypingIndicator();
+                console.error('Erreur envoi message:', error);
+                showMessage('system', '❌ Erreur de connexion au serveur', 'Système');
+            }
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('messageInput').value = message;
+            sendMessage();
+        }
+
+        function showMessage(type, content, sender) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const now = new Date().toLocaleTimeString('fr-FR', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            let avatarContent = '';
+            if (type === 'user') {
+                avatarContent = '👤';
+            } else if (type === 'agent') {
+                avatarContent = agentInfo[currentAgent].emoji;
+            } else {
+                avatarContent = '⚙️';
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatarContent}</div>
+                <div class="message-content">
+                    ${content.replace(/\n/g, '<br>')}
+                    <div class="message-time">${sender} • ${now}</div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'flex';
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function toggleRecording() {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                startRecording();
+            }
+        }
+
+        function startRecording() {
+            if (!recognition) return;
+            
+            isRecording = true;
+            document.getElementById('voiceBtn').classList.add('recording');
+            recognition.start();
+        }
+
+        function stopRecording() {
+            if (!recognition) return;
+            
+            isRecording = false;
+            document.getElementById('voiceBtn').classList.remove('recording');
+            recognition.stop();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                const message = `📁 Fichier uploadé: ${file.name}\n\nContenu:\n${content.substring(0, 1000)}${content.length > 1000 ? '...' : ''}`;
+                
+                document.getElementById('messageInput').value = `Peux-tu analyser ce document ?\n\n${message}`;
+            };
+            
+            reader.readAsText(file);
+        }
+
+        function logout() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                window.location.href = '/login';
+            }
+        }
+
+        // Raccourcis clavier
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + Enter pour envoyer
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                sendMessage();
+            }
+            
+            // Échap pour arrêter l'enregistrement
+            if (e.key === 'Escape' && isRecording) {
+                stopRecording();
+            }
+        });
+    </script>
+</body>
+</html>
